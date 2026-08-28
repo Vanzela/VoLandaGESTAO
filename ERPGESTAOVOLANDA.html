@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Gestão & Financeiro</title>
+
+  <!-- Google Fonts & FontAwesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    :root {
+      --header-bg: #0f172a;
+      --dropdown-bg: #1e293b;
+      --hover-bg: #334155;
+      --primary: #2563eb;
+      --text-light: #f8fafc;
+      --text-muted: #94a3b8;
+      --bg-body: #0f172a;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* =========================================================
+       MENU SUPERIOR (80px)
+    ========================================================= */
+    .top-nav {
+      height: 80px;
+      background-color: var(--header-bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-light);
+      font-weight: 800;
+      font-size: 1.25rem;
+      margin-right: 20px;
+      white-space: nowrap;
+      letter-spacing: -0.3px;
+    }
+
+    .brand i {
+      color: #38bdf8;
+      font-size: 1.6rem;
+    }
+
+    .menu-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* BOTÃO SIMPLES */
+    .nav-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .nav-btn i {
+      font-size: 1.1rem;
+    }
+
+    .nav-btn:hover {
+      background-color: var(--hover-bg);
+      color: var(--text-light);
+    }
+
+    .nav-btn.active {
+      background-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+    }
+
+    /* GRUPOS SUSPENSOS (<details>) */
+    details.nav-group {
+      position: relative;
+      display: inline-block;
+    }
+
+    details.nav-group summary {
+      list-style: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    details.nav-group summary i {
+      font-size: 1.1rem;
+    }
+
+    details.nav-group summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.nav-group summary:hover,
+    details.nav-group[open] summary {
+      background-color: var(--hover-bg);
+      color: var(--text-light);
+    }
+
+    details.nav-group summary::after {
+      content: '▾';
+      font-size: 0.85rem;
+      margin-left: 4px;
+      color: #94a3b8;
+    }
+
+    /* CAIXA FLUTUANTE (DROPDOWN) */
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 0;
+      background-color: var(--dropdown-bg);
+      min-width: 250px;
+      border-radius: 12px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 1100;
+      animation: dropFade 0.2s ease;
+    }
+
+    @keyframes dropFade {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .dropdown-menu button {
+      background: transparent;
+      color: #cbd5e1;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.15s ease;
+      width: 100%;
+    }
+
+    .dropdown-menu button:hover {
+      background-color: var(--hover-bg);
+      color: #ffffff;
+      padding-left: 20px;
+    }
+
+    .dropdown-menu button i {
+      font-size: 1rem;
+      width: 20px;
+      text-align: center;
+      color: #94a3b8;
+    }
+
+    /* =========================================================
+       ÁREA DE EXIBIÇÃO (CALC 100vh - 80px)
+    ========================================================= */
+    .main-viewport {
+      flex: 1;
+      height: calc(100vh - 80px);
+      width: 100%;
+    }
+
+    .tab-section {
+      display: none;
+      width: 100%;
+      height: 100vh;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA DE MENU SUPERIOR (80px) -->
+  <header class="top-nav">
+    <div class="brand">
+      <i class="fa-solid fa-industry"></i>
+      <span>ERP Gestão</span>
+    </div>
+
+    <nav class="menu-container">
+      <!-- 1. DASHBOARD GERAL -->
+      <button class="nav-btn active" onclick="trocarAba('dashboard', this)">
+        <i class="fa-solid fa-chart-pie"></i> Dashboard
+      </button>
+
+      <!-- 2. COBRANÇA & RECEBIMENTOS -->
+      <details class="nav-group">
+        <summary><i class="fa-solid fa-hand-holding-dollar"></i> Cobrança</summary>
+        <div class="dropdown-menu">
+          <button onclick="trocarAba('lancar_debito', this)"><i class="fa-solid fa-plus"></i> Lançar Débitos</button>
+          <button onclick="trocarAba('receber_contas', this)"><i class="fa-solid fa-cash-register"></i> Baixar Débitos (Receber)</button>
+          <button onclick="trocarAba('base_debitos', this)"><i class="fa-solid fa-table-list"></i> Base de Débitos</button>
+          <button onclick="trocarAba('inadimplencias', this)"><i class="fa-solid fa-table-list"></i> Inadimplências</button>
+          <button onclick="trocarAba('base_recebimentos', this)"><i class="fa-solid fa-circle-check"></i> Base Recebimentos (Pagos)</button>
+        </div>
+      </details>
+
+      <!-- 3. RECEITAS -->
+      <details class="nav-group">
+        <summary><i class="fa-solid fa-arrow-trend-up"></i> Receitas</summary>
+        <div class="dropdown-menu">
+          <button onclick="trocarAba('lancar_receita', this)"><i class="fa-solid fa-plus"></i> Lançar Receita</button>
+          <button onclick="trocarAba('base_receita', this)"><i class="fa-solid fa-table-list"></i> Base de Receitas</button>
+        </div>
+      </details>
+
+      <!-- 4. DESPESAS & PAGAMENTOS -->
+      <details class="nav-group">
+        <summary><i class="fa-solid fa-arrow-trend-down"></i> Despesas</summary>
+        <div class="dropdown-menu">
+          <button onclick="trocarAba('lancar_despesa', this)"><i class="fa-solid fa-plus"></i> Lançar Despesa</button>
+          <button onclick="trocarAba('despesas_aberto', this)"><i class="fa-solid fa-clock"></i> Despesas a Pagar</button>
+          <button onclick="trocarAba('despesas_pagas', this)"><i class="fa-solid fa-circle-check"></i> Despesas Pagas</button>
+        </div>
+      </details>
+
+      <!-- 5. CHEQUES & COMISSÕES -->
+      <details class="nav-group">
+        <summary><i class="fa-solid fa-money-check-dollar"></i> Cheques & Comissões</summary>
+        <div class="dropdown-menu">
+          <button onclick="trocarAba('lancar_cheque', this)"><i class="fa-solid fa-pen-to-square"></i> Lançar Cheque</button>
+          <button onclick="trocarAba('cheques_pagar', this)"><i class="fa-solid fa-clock"></i> Cheques a Pagar</button>
+          <button onclick="trocarAba('cheques_pagos', this)"><i class="fa-solid fa-circle-check"></i> Cheques Pagos</button>
+          <hr style="border-color: rgba(255,255,255,0.12); margin: 6px 0;">
+          <button onclick="trocarAba('lancar_comissao', this)"><i class="fa-solid fa-pen-to-square"></i> Lançar Comissão</button>
+          <button onclick="trocarAba('comissoes_pagar', this)"><i class="fa-solid fa-clock"></i> Comissões a Pagar</button>
+          <button onclick="trocarAba('comissoes_pagas', this)"><i class="fa-solid fa-circle-check"></i> Comissões Pagas</button>
+        </div>
+      </details>
+
+      <!-- 6. NOTAS & ESTOQUE -->
+      <details class="nav-group">
+        <summary><i class="fa-solid fa-file-invoice"></i> Notas Fiscais</summary>
+        <div class="dropdown-menu">
+          <button onclick="trocarAba('entrada_notas', this)"><i class="fa-solid fa-file-arrow-up"></i> Entrada de Notas</button>
+          <button onclick="trocarAba('notas_registradas', this)"><i class="fa-solid fa-folder-open"></i> Notas Registradas</button>
+        </div>
+      </details>
+
+      <!-- 7. CONTROLADORIA & AUDITORIA -->
+      <details class="nav-group">
+        <summary><i class="fa-solid fa-scale-balanced"></i> Controladoria</summary>
+        <div class="dropdown-menu">
+          <button onclick="trocarAba('fluxo_diario', this)"><i class="fa-solid fa-calendar-day"></i> Fluxo Caixa Diário</button>
+          <button onclick="trocarAba('projecao_fluxo', this)"><i class="fa-solid fa-chart-line"></i> Projeção de Fluxo</button>
+          <button onclick="trocarAba('dre_gerencial', this)"><i class="fa-solid fa-file-lines"></i> DRE Gerencial</button>
+          <button onclick="trocarAba('auditoria', this)"><i class="fa-solid fa-shield-halved"></i> Auditoria / Log Geral</button>
+        </div>
+      </details>
+
+      <!-- 8. CADASTROS -->
+      <details class="nav-group">
+        <summary><i class="fa-solid fa-users"></i> Cadastros</summary>
+        <div class="dropdown-menu">
+          <button onclick="trocarAba('cad_entidade', this)"><i class="fa-solid fa-user-plus"></i> Cadastrar Entidade</button>
+          <button onclick="trocarAba('base_entidades', this)"><i class="fa-solid fa-address-book"></i> Base de Entidades</button>
+        </div>
+      </details>
+    </nav>
+  </header>
+
+  <!-- =========================================================
+       ÁREA ONDE CADA ABA É CARREGADA (IFRAMES)
+  ========================================================= -->
+  <main class="main-viewport">
+
+    <!-- 1. DASHBOARD -->
+    <section id="dashboard" class="tab-section active">
+      <iframe src="https://docs.google.com/spreadsheets/d/1IgZ_e6Y0OICvhMTi9CS5V2sosCyKZQ5rYfSzh-WAlQU/edit?gid=1788181285#gid=1788181285"></iframe>
+    </section>
+
+    <!-- 2. COBRANÇA & DÉBITOS -->
+    <section id="lancar_debito" class="tab-section">
+      <iframe src="https://docs.google.com/spreadsheets/d/1IgZ_e6Y0OICvhMTi9CS5V2sosCyKZQ5rYfSzh-WAlQU/edit?gid=111793354#gid=111793354"></iframe>
+    </section>
+    <section id="receber_contas" class="tab-section">
+      <iframe src="https://docs.google.com/spreadsheets/d/1IgZ_e6Y0OICvhMTi9CS5V2sosCyKZQ5rYfSzh-WAlQU/edit?gid=241403087#gid=241403087"></iframe>
+    </section>
+    <section id="base_debitos" class="tab-section">
+      <iframe src="https://docs.google.com/spreadsheets/d/1IgZ_e6Y0OICvhMTi9CS5V2sosCyKZQ5rYfSzh-WAlQU/edit?gid=2103299311#gid=2103299311"></iframe>
+    </section>
+    <section id="base_recebimentos" class="tab-section">
+      <iframe src="https://docs.google.com/spreadsheets/d/1IgZ_e6Y0OICvhMTi9CS5V2sosCyKZQ5rYfSzh-WAlQU/edit?gid=355833290#gid=355833290"></iframe>
+    </section>
+    <section id="inadimplencias" class="tab-section">
+      <iframe src="https://docs.google.com/spreadsheets/d/1IgZ_e6Y0OICvhMTi9CS5V2sosCyKZQ5rYfSzh-WAlQU/edit?gid=1194704340#gid=1194704340"></iframe>
+    </section>
+
+    <!-- 3. RECEITAS -->
+    <section id="lancar_receita" class="tab-section">
+      <iframe src="https://docs.google.com/spreadsheets/d/1IgZ_e6Y0OICvhMTi9CS5V2sosCyKZQ5rYfSzh-WAlQU/edit?gid=1833026264#gid=1833026264"></iframe>
+    </section>
+    <section id="base_receita" class="tab-section">
+      <iframe src="https://docs.google.com/spreadsheets/d/1IgZ_e6Y0OICvhMTi9CS5V2sosCyKZQ5rYfSzh-WAlQU/edit?gid=542778592#gid=542778592"></iframe>
+    </section>
+
+    <!-- 4. DESPESAS -->
+    <section id="lancar_despesa" class="tab-section">
+      <iframe src="https://docs.google.com/spreadsheets/d/1IgZ_e6Y0OICvhMTi9CS5V2sosCyKZQ5rYfSzh-WAlQU/edit?gid=1851466599#gid=1851466599"></iframe>
+    </section>
+    <section id="despesas_aberto" class="tab-section">
+      <iframe src="https://docs.google.com/spreadsheets/d/1IgZ_e6Y0OICvhMTi9CS5V2sosCyKZQ5rYfSzh-WAlQU/edit?gid=1926989220#gid=1926989220"></iframe>
+    </section>
+    <section id="despesas_pagas" class="tab-section">
+      <iframe src="https://docs.google.com/spreadsheets/d/1IgZ_e6Y0OICvhMTi9CS5V2sosCyKZQ5rYfSzh-WAlQU/edit?gid=1479618250#gid=1479618250"></iframe>
+    </section>
+
+    <!-- 5. CHEQUES & COMISSÕES -->
+    <section id="lancar_cheque" class="tab-section">
+      <iframe src="https://docs.google.com/spreadsheets/d/1IgZ_e6Y0OICvhMTi9CS5V2sosCyKZQ5rYfSzh-WAlQU/edit?gid=1995764166#gid=1995764166"></iframe>
+    </section>
+    <section id="cheques_pagar" class="tab-section">
+      <iframe src="https://docs.google.com/spreadsheets/d/1IgZ_e6Y0OICvhMTi9CS5V2sosCyKZQ5rYfSzh-WAlQU/edit?gid=1239274076#gid=1239274076"></iframe>
+    </section>
+    <section id="cheques_pagos" class="tab-section">
+      <iframe src="https://docs.google.com/spreadsheets/d/1IgZ_e6Y0OICvhMTi9CS5V2sosCyKZQ5rYfSzh-WAlQU/edit?gid=1165335469#gid=1165335469"></iframe>
+    </section>
+    <section id="lancar_comissao" class="tab-section">
+      <iframe src="https://docs.google.com/spreadsheets/d/1IgZ_e6Y0OICvhMTi9CS5V2sosCyKZQ5rYfSzh-WAlQU/edit?gid=1809665827#gid=1809665827"></iframe>
+    </section>
+    <section id="comissoes_pagar" class="tab-section">
+      <iframe src="https://docs.google.com/spreadsheets/d/1IgZ_e6Y0OICvhMTi9CS5V2sosCyKZQ5rYfSzh-WAlQU/edit?gid=1128080687#gid=1128080687"></iframe>
+    </section>
+    <section id="comissoes_pagas" class="tab-section">
+      <iframe src="https://docs.google.com/spreadsheets/d/1IgZ_e6Y0OICvhMTi9CS5V2sosCyKZQ5rYfSzh-WAlQU/edit?gid=833376819#gid=833376819"></iframe>
+    </section>
+
+    <!-- 6. NOTAS FISCAIS -->
+    <section id="entrada_notas" class="tab-section">
+      <iframe src="https://docs.google.com/spreadsheets/d/1IgZ_e6Y0OICvhMTi9CS5V2sosCyKZQ5rYfSzh-WAlQU/edit?gid=935891208#gid=935891208"></iframe>
+    </section>
+    <section id="notas_registradas" class="tab-section">
+      <iframe src="https://docs.google.com/spreadsheets/d/1IgZ_e6Y0OICvhMTi9CS5V2sosCyKZQ5rYfSzh-WAlQU/edit?gid=935891208#gid=935891208"></iframe>
+    </section>
+
+    <!-- 7. CONTROLADORIA & AUDITORIA -->
+    <section id="fluxo_diario" class="tab-section">
+      <iframe src="https://docs.google.com/spreadsheets/d/1IgZ_e6Y0OICvhMTi9CS5V2sosCyKZQ5rYfSzh-WAlQU/edit?gid=1734313853#gid=1734313853"></iframe>
+    </section>
+    <section id="projecao_fluxo" class="tab-section">
+      <iframe src="https://docs.google.com/spreadsheets/d/1IgZ_e6Y0OICvhMTi9CS5V2sosCyKZQ5rYfSzh-WAlQU/edit?gid=772318075#gid=772318075"></iframe>
+    </section>
+    <section id="dre_gerencial" class="tab-section">
+      <iframe src="https://docs.google.com/spreadsheets/d/1IgZ_e6Y0OICvhMTi9CS5V2sosCyKZQ5rYfSzh-WAlQU/edit?gid=986831453#gid=986831453"></iframe>
+    </section>
+    <section id="auditoria" class="tab-section">
+      <iframe src="https://docs.google.com/spreadsheets/d/1IgZ_e6Y0OICvhMTi9CS5V2sosCyKZQ5rYfSzh-WAlQU/edit?gid=1154277703#gid=1154277703"></iframe>
+    </section>
+
+    <!-- 8. CADASTROS -->
+    <section id="cad_entidade" class="tab-section">
+      <iframe src="https://docs.google.com/spreadsheets/d/1IgZ_e6Y0OICvhMTi9CS5V2sosCyKZQ5rYfSzh-WAlQU/edit?gid=546707007#gid=546707007"></iframe>
+    </section>
+    <section id="base_entidades" class="tab-section">
+      <iframe src="https://docs.google.com/spreadsheets/d/1IgZ_e6Y0OICvhMTi9CS5V2sosCyKZQ5rYfSzh-WAlQU/edit?gid=403036152#gid=403036152"></iframe>
+    </section>
+
+  </main>
+
+  <!-- LÓGICA DE TROCA DE ABAS E AUTO-FECHAMENTO -->
+  <script>
+    function trocarAba(idSecao, elementoClicado) {
+      // 1. Ocultar todas as seções
+      const secoes = document.querySelectorAll('.tab-section');
+      secoes.forEach(sec => sec.classList.remove('active'));
+
+      // 2. Remover destaque de todos os botões do menu
+      const botoes = document.querySelectorAll('.nav-btn, .dropdown-menu button');
+      botoes.forEach(btn => btn.classList.remove('active'));
+
+      // 3. Exibir a seção selecionada
+      const secaoAlvo = document.getElementById(idSecao);
+      if (secaoAlvo) {
+        secaoAlvo.classList.add('active');
+      }
+
+      // 4. Destacar botão ativo
+      elementoClicado.classList.add('active');
+
+      // 5. Fechar todos os dropdowns abertos após o clique
+      const dropdowns = document.querySelectorAll('details.nav-group');
+      dropdowns.forEach(d => d.removeAttribute('open'));
+    }
+
+    // Fecha o dropdown se clicar fora do menu
+    document.addEventListener('click', function(event) {
+      if (!event.target.closest('details.nav-group')) {
+        document.querySelectorAll('details.nav-group').forEach(d => d.removeAttribute('open'));
+      }
+    });
+  </script>
+
+</body>
+</html>
